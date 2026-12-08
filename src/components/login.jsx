@@ -499,7 +499,7 @@ function Login({
             disabled={loading}
             className="
               absolute
-              left-5
+              left-1/2
               top-5
 
               flex
@@ -526,7 +526,7 @@ function Login({
 
               disabled:opacity-50
 
-              sm:left-8
+              sm:left-1/2
               sm:top-8
             "
           >
