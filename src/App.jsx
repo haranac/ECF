@@ -2,15 +2,15 @@ import { useState } from "react";
 
 import {
   AlertCircle,
+  X,
 } from "lucide-react";
 
+import LandingPage from "./components/landingPage";
 import Login from "./components/login";
 import Register from "./components/register";
-import LandingPage from "./components/landingPage";
 
 import ClientDashboard from "./components/clientDashboard";
 import EmployeeDashboard from "./components/employeeDashboard";
-
 import Profile from "./components/profile";
 
 import LoadingScreen from "./utils/loadingScreen";
@@ -20,39 +20,39 @@ import useAuth from "./hooks/useAuth";
 
 
 function App() {
-  const [dashboardView,setDashboardView] = useState(null);
   // =====================================================
-  // AUTH
+  // AUTENTICACIÓN
   // =====================================================
 
   const {
     user,
     loading,
     authError,
-
     login,
     logout,
-
     clearAuthError,
   } = useAuth();
 
 
   // =====================================================
-  // PÁGINA DE AUTENTICACIÓN
+  // PÁGINA PÚBLICA
   //
-  // landing | login | register
+  // landing
+  // login
+  // register
   // =====================================================
 
   const [
-    authPage,
-    setAuthPage,
+    publicPage,
+    setPublicPage,
   ] = useState("landing");
 
 
   // =====================================================
-  // PANTALLA PRINCIPAL
+  // VISTA PRIVADA
   //
-  // dashboard | profile
+  // dashboard
+  // profile
   // =====================================================
 
   const [
@@ -62,22 +62,60 @@ function App() {
 
 
   // =====================================================
+  // NAVEGACIÓN PÚBLICA
+  // =====================================================
+
+  const goToLanding = () => {
+    clearAuthError?.();
+
+    setPublicPage(
+      "landing"
+    );
+  };
+
+
+  const goToLogin = () => {
+    clearAuthError?.();
+
+    setPublicPage(
+      "login"
+    );
+  };
+
+
+  const goToRegister = () => {
+    clearAuthError?.();
+
+    setPublicPage(
+      "register"
+    );
+  };
+
+
+  // =====================================================
   // LOGIN
   // =====================================================
 
   const handleLogin = async (
     supabaseUser
   ) => {
-    const success =
-      await login(
-        supabaseUser
-      );
+    try {
+      const success =
+        await login(
+          supabaseUser
+        );
 
 
-    if (success) {
-      setDashboardView(null);
-      setAppView(
-        "dashboard"
+      if (success) {
+        setAppView(
+          "dashboard"
+        );
+      }
+
+    } catch (error) {
+      console.error(
+        "Error en handleLogin:",
+        error
       );
     }
   };
@@ -89,41 +127,42 @@ function App() {
 
   const handleLogout =
     async () => {
-      const success =
-        await logout();
+      try {
+        const success =
+          await logout();
 
 
-      if (success) {
-        setDashboardView(null);
-        setAuthPage(
-          "login"
-        );
+        if (success) {
+          setAppView(
+            "dashboard"
+          );
 
-        setAppView(
-          "dashboard"
+          setPublicPage(
+            "landing"
+          );
+        }
+
+      } catch (error) {
+        console.error(
+          "Error cerrando sesión:",
+          error
         );
       }
     };
 
 
   // =====================================================
-  // IR AL PERFIL
+  // PERFIL
   // =====================================================
 
-  const openProfile = (view) => {
-    setDashboardView(typeof view === "string" ? view : null);
+  const openProfile = () => {
     setAppView(
       "profile"
     );
   };
 
 
-  // =====================================================
-  // VOLVER AL DASHBOARD
-  // =====================================================
-
-  const closeProfile = (view) => {
-    if (typeof view === "string") setDashboardView(view);
+  const closeProfile = () => {
     setAppView(
       "dashboard"
     );
@@ -131,7 +170,7 @@ function App() {
 
 
   // =====================================================
-  // LOADING
+  // CARGANDO SESIÓN
   // =====================================================
 
   if (loading) {
@@ -142,70 +181,47 @@ function App() {
 
 
   // =====================================================
-  // SIN SESIÓN
+  // USUARIO NO AUTENTICADO
   // =====================================================
 
   if (!user) {
     // ===================================================
-    // LANDING PÚBLICA
+    // LANDING
     // ===================================================
 
     if (
-      authPage === "landing"
+      publicPage === "landing"
     ) {
       return (
         <LandingPage
-          onLogin={() => {
-            clearAuthError();
+          onLogin={
+            goToLogin
+          }
 
-            setAuthPage(
-              "login"
-            );
-          }}
-
-          onRegister={() => {
-            clearAuthError();
-
-            setAuthPage(
-              "register"
-            );
-          }}
+          onRegister={
+            goToRegister
+          }
         />
       );
     }
+
 
     // ===================================================
     // REGISTRO
     // ===================================================
 
     if (
-      authPage === "register"
+      publicPage === "register"
     ) {
       return (
         <Register
-          onRegister={() => {
-            clearAuthError();
+          onRegister={
+            goToLogin
+          }
 
-            setAuthPage(
-              "login"
-            );
-          }}
-
-          onBack={() => {
-            clearAuthError();
-
-            setAuthPage(
-              "landing"
-            );
-          }}
-
-          onLogin={() => {
-            clearAuthError();
-
-            setAuthPage(
-              "login"
-            );
-          }}
+          onBack={
+            goToLanding
+          }
         />
       );
     }
@@ -224,7 +240,7 @@ function App() {
       >
 
         {/* ===============================================
-            ERROR DE AUTH
+            ERROR GLOBAL
         ================================================ */}
 
         {authError && (
@@ -240,26 +256,24 @@ function App() {
         )}
 
 
+        {/* ===============================================
+            LOGIN
+
+            onBack regresa a LandingPage
+        ================================================ */}
+
         <Login
           onLogin={
             handleLogin
           }
 
-          onBack={() => {
-            clearAuthError();
+          onRegister={
+            goToRegister
+          }
 
-            setAuthPage(
-              "landing"
-            );
-          }}
-
-          onRegister={() => {
-            clearAuthError();
-
-            setAuthPage(
-              "register"
-            );
-          }}
+          onBack={
+            goToLanding
+          }
         />
 
       </div>
@@ -269,12 +283,6 @@ function App() {
 
   // =====================================================
   // PERFIL
-  //
-  // Mismo componente para:
-  //
-  // CLIENTE
-  // EMPLEADO
-  // ADMIN
   // =====================================================
 
   if (
@@ -282,7 +290,9 @@ function App() {
   ) {
     return (
       <Profile
-        user={user}
+        user={
+          user
+        }
 
         onBack={
           closeProfile
@@ -305,8 +315,9 @@ function App() {
   ) {
     return (
       <ClientDashboard
-        initialView={dashboardView || "inicio"}
-        user={user}
+        user={
+          user
+        }
 
         onLogout={
           handleLogout
@@ -329,8 +340,9 @@ function App() {
   ) {
     return (
       <EmployeeDashboard
-        initialView={dashboardView || "citas"}
-        user={user}
+        user={
+          user
+        }
 
         onLogout={
           handleLogout
@@ -353,8 +365,9 @@ function App() {
   ) {
     return (
       <EmployeeDashboard
-        initialView={dashboardView || "citas"}
-        user={user}
+        user={
+          user
+        }
 
         onLogout={
           handleLogout
@@ -369,7 +382,7 @@ function App() {
 
 
   // =====================================================
-  // ROL INVÁLIDO
+  // ROL NO RECONOCIDO
   // =====================================================
 
   return (
@@ -387,7 +400,7 @@ function App() {
 
 
 /* =========================================================
-   ERROR DE AUTENTICACIÓN
+   ERROR GLOBAL DE AUTENTICACIÓN
 ========================================================= */
 
 function AuthError({
@@ -400,10 +413,9 @@ function AuthError({
         fixed
         left-1/2
         top-4
-        z-[100]
+        z-[200]
 
         flex
-
         w-[calc(100%-2rem)]
         max-w-lg
 
@@ -412,12 +424,12 @@ function AuthError({
         items-start
         gap-3
 
-        rounded-xl
+        rounded-2xl
 
         border
         border-red-200
 
-        bg-red-50
+        bg-red-50/95
 
         px-4
         py-3
@@ -427,6 +439,7 @@ function AuthError({
         text-red-700
 
         shadow-xl
+        backdrop-blur-md
       "
     >
 
@@ -439,7 +452,12 @@ function AuthError({
       />
 
 
-      <span className="flex-1">
+      <span
+        className="
+          flex-1
+          leading-5
+        "
+      >
         {message}
       </span>
 
@@ -451,14 +469,28 @@ function AuthError({
           onClose
         }
 
+        aria-label="Cerrar mensaje"
+
         className="
+          grid
+          h-7
+          w-7
           shrink-0
+          place-items-center
+
+          rounded-lg
+
           text-red-500
+
           transition
+
+          hover:bg-red-100
           hover:text-red-700
         "
       >
-        ×
+        <X
+          size={16}
+        />
       </button>
 
     </div>

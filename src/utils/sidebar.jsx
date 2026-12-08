@@ -483,14 +483,6 @@ function getMenuItems(role) {
           <CalendarDays size={20} />
         ),
       },
-
-      {
-        view: "ubicacion",
-        text: "Mis domicilios",
-        icon: (
-          <MapPin size={20} />
-        ),
-      },
     ];
   }
 
@@ -516,7 +508,6 @@ function getMenuItems(role) {
           <CreditCard size={20} />
         ),
       },
-      { view: "recorridos", text: "Recorridos", icon: <MapPin size={20} /> },
     ];
   }
 
@@ -545,12 +536,11 @@ function getMenuItems(role) {
 
       {
         view: "empleados",
-        text: "Administración",
+        text: "Empleados",
         icon: (
           <Users size={20} />
         ),
       },
-      { view: "recorridos", text: "Recorridos", icon: <MapPin size={20} /> },
     ];
   }
 
