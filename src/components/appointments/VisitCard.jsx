@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { CalendarDays, Clock3, MapPin } from "lucide-react";
 import { Button } from "../ui";
+import SimulatedStripeCheckout from "./SimulatedStripeCheckout";
 import {
   dateLabel,
   duration,
@@ -32,10 +34,13 @@ export default function VisitCard({
   onReschedule,
   children,
 }) {
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [simulatedPaid, setSimulatedPaid] = useState(0);
   const agenda = visit.agenda_estilistas;
   const quote = visit.cotizacion_snapshot;
   const zone = quote.zona_horaria;
-  const paid = paymentTotals(visit.pagos).net;
+  const paid = paymentTotals(visit.pagos).net + simulatedPaid;
+  const balance = Math.max(0, Number(visit.total) - paid);
   const changeable =
     editableStates.includes(visit.estado) &&
     (staff || new Date(agenda.inicio) > new Date());
@@ -113,8 +118,20 @@ export default function VisitCard({
             Cancelar visita
           </Button>
         )}
+        {!staff && balance > 0 && !["CANCELADA", "COMPLETADA"].includes(visit.estado) && (
+          <Button onClick={() => setCheckoutOpen(true)}>
+            Pagar saldo
+          </Button>
+        )}
         {children}
       </div>
+      {checkoutOpen && (
+        <SimulatedStripeCheckout
+          amount={balance}
+          onClose={() => setCheckoutOpen(false)}
+          onPaid={(amount) => setSimulatedPaid(amount)}
+        />
+      )}
     </article>
   );
 }
