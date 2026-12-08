@@ -9,6 +9,7 @@ import {
   AlertCircle,
   CalendarDays,
   Clock,
+  CreditCard,
   MapPin,
   PawPrint,
   Plus,
@@ -24,6 +25,7 @@ import Card from "../utils/card";
 import LoadingScreen from "../utils/loadingScreen";
 
 import AppointmentForm from "./appointmentForm";
+import SimulatedStripeCheckout from "./simulatedStripeCheckout";
 
 
 function ClientDashboard({
@@ -1323,6 +1325,8 @@ function EmptyAppointments({
 function AppointmentCard({
   appointment,
 }) {
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [paidSimulated, setPaidSimulated] = useState(false);
   const mascota =
     appointment.mascotas;
 
@@ -1384,6 +1388,7 @@ function AppointmentCard({
   const total =
     servicesTotal +
     visitCost;
+  const balance = paidSimulated ? 0 : total;
 
 
   // =====================================================
@@ -1928,7 +1933,31 @@ function AppointmentCard({
 
         </div>
 
+        {!paidSimulated && !["CANCELADA", "COMPLETADA"].includes(appointment.estado) && (
+          <button
+            type="button"
+            onClick={() => setPaymentOpen(true)}
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-canwash-dark px-4 py-3 text-sm font-semibold text-white transition hover:bg-canwash"
+          >
+            <CreditCard size={17} />
+            Pagar saldo con Stripe (simulado)
+          </button>
+        )}
+        {paidSimulated && (
+          <p className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800">
+            Pago simulado aprobado · saldo pendiente: ${balance.toFixed(2)} MXN
+          </p>
+        )}
+
       </div>
+
+      {paymentOpen && (
+        <SimulatedStripeCheckout
+          amount={balance}
+          onClose={() => setPaymentOpen(false)}
+          onPaid={() => setPaidSimulated(true)}
+        />
+      )}
 
     </article>
   );
