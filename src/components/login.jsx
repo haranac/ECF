@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import {
+  ArrowLeft,
   Eye,
   EyeOff,
   Lock,
@@ -497,17 +498,44 @@ function Login({
             onClick={onBack}
             disabled={loading}
             className="
-              mb-7
+              absolute
+              right-5
+              top-5
+
+              flex
+              items-center
+              gap-2
+
+              rounded-xl
+              px-3
+              py-2
+
               text-sm
               font-semibold
-              text-canwash-dark
+              text-canwash-muted
+
               transition
-              hover:text-canwash
-              hover:underline
+              duration-300
+
+              hover:bg-canwash-light/60
+              hover:text-canwash-dark
+
+              focus:outline-none
+              focus-visible:ring-2
+              focus-visible:ring-canwash
+
               disabled:opacity-50
+
+              sm:right-8
+              sm:top-8
             "
           >
-            Volver al inicio
+            <ArrowLeft
+              size={19}
+              className="transition-transform duration-300 hover:-translate-x-1"
+            />
+
+            <span>Volver</span>
           </button>
 
 
