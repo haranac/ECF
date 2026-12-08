@@ -443,7 +443,7 @@ function Login({
             group
 
             absolute
-            left-5
+            right-5
             top-5
 
             z-20
@@ -475,7 +475,7 @@ function Login({
             disabled:cursor-not-allowed
             disabled:opacity-50
 
-            sm:left-8
+            sm:right-8
             sm:top-8
           "
         >
