@@ -499,8 +499,8 @@ function Login({
             disabled={loading}
             className="
               absolute
-              left-1/2
-              top-5
+              left-6
+              top-6
 
               flex
               items-center
@@ -526,8 +526,8 @@ function Login({
 
               disabled:opacity-50
 
-              sm:left-1/2
-              sm:top-8
+              lg:left-[calc(50%+2rem)]
+              lg:top-20
             "
           >
             <ArrowLeft
