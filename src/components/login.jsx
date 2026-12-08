@@ -428,6 +428,7 @@ function Login({
 
         <div
           className="
+            relative
             w-full
             max-w-md
           "
@@ -499,8 +500,8 @@ function Login({
             disabled={loading}
             className="
               absolute
-              left-6
-              top-6
+              left-0
+              top-[-5rem]
 
               flex
               items-center
@@ -526,8 +527,6 @@ function Login({
 
               disabled:opacity-50
 
-              lg:left-[calc(50%+2rem)]
-              lg:top-20
             "
           >
             <ArrowLeft
